@@ -2,6 +2,8 @@
 
 Aplikasi web CRUD catatan sederhana dengan fitur upload attachment ke **MiniStack S3** (AWS S3 emulator lokal). Dibangun dengan **PHP vanilla** (tanpa framework) dan **MySQL** untuk pembelajaran dasar web development.
 
+> Dokumen ringkas untuk user baru tersedia di `LAPORAN.md`.
+
 ---
 
 ## 📋 Daftar Isi
@@ -507,7 +509,7 @@ Start-Service MySQL80  # atau sesuai versi MySQL
 # Atau bisa lewat Services app
 ```
 
-### 4. Docker & Docker Compose (untuk MiniStack)
+### 4. Docker (untuk MiniStack)
 
 **Windows:**
 ```bash
@@ -519,12 +521,24 @@ choco install docker-desktop
 **Verifikasi:**
 ```bash
 docker --version
-docker-compose --version
 ```
+
+> Docker Compose tidak diperlukan untuk menjalankan MiniStack dari Docker Hub. Jika ingin menggunakan docker-compose, Anda dapat menjalankan image `ministackorg/ministack` tanpa folder `ministack` lokal.
 
 ---
 
 ## 🚀 Panduan Setup Step-by-Step
+
+### Step 0️⃣: Clone Repository
+
+Jika Anda belum punya project di komputer, clone dulu dari GitHub:
+
+```bash
+git clone https://github.com/USERNAME/notes-app.git
+cd notes-app
+```
+
+Ganti `USERNAME` dengan username GitHub Anda atau alamat repository yang benar.
 
 ### Step 1️⃣: Setup Database MySQL
 
@@ -584,37 +598,27 @@ mysql> DESCRIBE notes;
 
 ### Step 2️⃣: Jalankan MiniStack (S3 Emulator)
 
-**2.1. Navigasi ke folder `ministack`**
+**2.1. Jalankan MiniStack dari Docker Hub**
 
 ```bash
-cd ../ministack
-# atau jika tidak ada dalam folder yang sama:
-# cd D:\path\ke\ministack
+docker pull ministackorg/ministack
+
+docker run -d --name ministack -p 4566:4566 ministackorg/ministack
 ```
 
-**2.2. Jalankan MiniStack dengan Docker Compose**
+Jika ingin menggunakan image full yang mendukung lebih banyak layanan (Athena dan native driver MySQL/Postgres):
 
 ```bash
-# Jalankan container MiniStack di background
-docker-compose up -d
-
-# Atau jika sudah ada container lama:
-docker-compose down
-docker-compose up -d
+docker run -d --name ministack -p 4566:4566 ministackorg/ministack:full
 ```
 
-**Output yang diharapkan:**
-```
-Creating ministack ... done
-```
-
-**2.3. Verifikasi MiniStack berjalan**
+**2.2. Verifikasi MiniStack berjalan**
 
 ```bash
-# Cek health endpoint
 curl http://localhost:4566/_ministack/health
 
-# Atau gunakan browser: http://localhost:4566/_ministack/health
+# Atau gunakan browser:
+# http://localhost:4566/_ministack/health
 ```
 
 **Respons yang diharapkan (JSON):**
@@ -629,9 +633,14 @@ curl http://localhost:4566/_ministack/health
 }
 ```
 
-**Catatan:** Jika sudah punya container ministack yang jalan:
+**Catatan:** Jika sudah ada container `ministack` sebelumnya:
 ```bash
 docker start ministack
+```
+
+Jika container ingin dihentikan:
+```bash
+docker stop ministack
 ```
 
 ### Step 3️⃣: Setup Project `notes-app`
@@ -969,11 +978,13 @@ $conn = new mysqli(
 curl http://localhost:4566/_ministack/health
 ```
 
-2. **Jika tidak ada output atau error, start MiniStack:**
+2. **Jika tidak ada output atau error, buat dan jalankan container MiniStack:**
 ```bash
-cd ../ministack
-docker compose up -d
+docker run -d --name ministack -p 4566:4566 ministackorg/ministack
 ```
+
+# Jika container sudah pernah dibuat, jalankan:
+# docker start ministack
 
 3. **Lihat log MiniStack:**
 ```bash
@@ -1206,7 +1217,7 @@ Gunakan checklist ini untuk memastikan semua sudah setup:
 - [ ] MySQL running (verifikasi: `mysql -u root -p`)
 - [ ] Database `notes_db` dibuat
 - [ ] Tabel `notes` dibuat dengan struktur yang benar
-- [ ] Docker & Docker Compose terpasang
+- [ ] Docker Desktop terpasang (verifikasi: `docker --version`)
 - [ ] MiniStack running (verifikasi: `curl http://localhost:4566/_ministack/health`)
 - [ ] Composer dependencies installed (`vendor/` ada)
 - [ ] PHP development server running (`php -S localhost:8000`)
@@ -1223,13 +1234,14 @@ Gunakan checklist ini untuk memastikan semua sudah setup:
 
 ```bash
 # Start MiniStack
-cd ministack && docker compose up -d
+docker pull ministackorg/ministack
+docker run -d --name ministack -p 4566:4566 ministackorg/ministack
 
 # Start PHP server
 cd notes-app && php -S localhost:8000
 
 # Stop services
-docker compose down          # MiniStack
+docker stop ministack          # MiniStack
 # Ctrl+C di terminal PHP     # PHP server
 
 # Check database
